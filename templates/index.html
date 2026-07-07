@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>HealthConnect AI — IBM Watsonx Powered</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ═══════════════════════ NAVBAR ═══════════════════════ -->
+<nav class="navbar navbar-expand-lg fixed-top hc-navbar">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <div class="brand-icon"><i class="fas fa-heartbeat"></i></div>
+      <div>
+        <span class="brand-name">HealthConnect</span>
+        <span class="brand-ai">AI</span>
+        <div class="brand-tag">Powered by IBM Watsonx</div>
+      </div>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-center gap-1">
+        <li class="nav-item"><a class="nav-link nav-tab-btn active" data-tab="dashboard" href="#"><i class="fas fa-th-large me-1"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab-btn" data-tab="chat" href="#"><i class="fas fa-robot me-1"></i>AI Agent</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab-btn" data-tab="appointments" href="#"><i class="fas fa-calendar-check me-1"></i>Appointments</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab-btn" data-tab="profile" href="#"><i class="fas fa-user me-1"></i>Profile</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab-btn" data-tab="tips" href="#"><i class="fas fa-leaf me-1"></i>Health Tips</a></li>
+        <li class="nav-item"><a class="nav-link nav-tab-btn" data-tab="faqs" href="#"><i class="fas fa-question-circle me-1"></i>FAQs</a></li>
+        <li class="nav-item ms-2">
+          <button id="themeToggle" class="btn btn-theme-toggle" title="Toggle dark mode">
+            <i class="fas fa-moon"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+<main class="main-content">
+
+  <!-- ────────── DASHBOARD TAB ────────── -->
+  <section id="tab-dashboard" class="tab-section active">
+    <!-- Hero -->
+    <div class="hero-section">
+      <div class="hero-particles" id="particles"></div>
+      <div class="container-fluid px-4">
+        <div class="row align-items-center">
+          <div class="col-lg-7">
+            <div class="hero-badge"><i class="fas fa-shield-alt me-2"></i>HIPAA Compliant · IBM Watsonx Powered</div>
+            <h1 class="hero-title">Your AI-Powered<br><span class="gradient-text">Healthcare Assistant</span></h1>
+            <p class="hero-subtitle">Intelligent appointment scheduling, patient support, and medical information — available 24/7 with empathy and precision.</p>
+            <div class="d-flex flex-wrap gap-3 mt-4">
+              <button class="btn btn-hero-primary" onclick="switchTab('chat')">
+                <i class="fas fa-robot me-2"></i>Chat with AI Agent
+              </button>
+              <button class="btn btn-hero-secondary" onclick="switchTab('appointments')">
+                <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+              </button>
+            </div>
+          </div>
+          <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+            <div class="hero-visual">
+              <div class="pulse-ring"></div>
+              <div class="hero-icon"><i class="fas fa-heartbeat"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="container-fluid px-4 mt-4">
+      <div class="row g-3" id="statsCards">
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-value" id="stat-total">—</div>
+            <div class="stat-label">Total Appointments</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value" id="stat-confirmed">—</div>
+            <div class="stat-label">Confirmed</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card stat-yellow">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-value" id="stat-pending">—</div>
+            <div class="stat-label">Pending</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card stat-purple">
+            <div class="stat-icon"><i class="fas fa-user-md"></i></div>
+            <div class="stat-value" id="stat-doctors">—</div>
+            <div class="stat-label">Doctors Available</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card stat-teal">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value" id="stat-patients">—</div>
+            <div class="stat-label">Total Patients</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+          <div class="stat-card stat-pink">
+            <div class="stat-icon"><i class="fas fa-brain"></i></div>
+            <div class="stat-value">24/7</div>
+            <div class="stat-label">AI Availability</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions + Doctors -->
+      <div class="row g-4 mt-1">
+        <div class="col-lg-5">
+          <div class="card hc-card h-100">
+            <div class="card-header hc-card-header">
+              <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+            </div>
+            <div class="card-body">
+              <div class="quick-actions-grid">
+                <button class="quick-action-btn" onclick="quickChat('Book an appointment with a cardiologist')">
+                  <i class="fas fa-heart"></i><span>Cardiology</span>
+                </button>
+                <button class="quick-action-btn" onclick="quickChat('I need to see a general physician')">
+                  <i class="fas fa-stethoscope"></i><span>General</span>
+                </button>
+                <button class="quick-action-btn" onclick="quickChat('Book a pediatrics appointment for my child')">
+                  <i class="fas fa-baby"></i><span>Pediatrics</span>
+                </button>
+                <button class="quick-action-btn" onclick="quickChat('I need an orthopedic consultation')">
+                  <i class="fas fa-bone"></i><span>Orthopedics</span>
+                </button>
+                <button class="quick-action-btn" onclick="quickChat('Show my upcoming appointments')">
+                  <i class="fas fa-calendar-alt"></i><span>My Appointments</span>
+                </button>
+                <button class="quick-action-btn" onclick="quickChat('What are some health tips for today?')">
+                  <i class="fas fa-leaf"></i><span>Health Tips</span>
+                </button>
+                <button class="quick-action-btn" onclick="switchTab('bmi')">
+                  <i class="fas fa-weight"></i><span>BMI Check</span>
+                </button>
+                <button class="quick-action-btn" onclick="quickChat('I need to cancel my appointment APT001')">
+                  <i class="fas fa-times-circle"></i><span>Cancel Appt.</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="card hc-card h-100">
+            <div class="card-header hc-card-header d-flex justify-content-between align-items-center">
+              <span><i class="fas fa-user-md me-2 text-info"></i>Available Doctors</span>
+              <button class="btn btn-sm btn-outline-info" onclick="switchTab('appointments')">View All</button>
+            </div>
+            <div class="card-body p-0">
+              <div id="doctorsList" class="doctors-scroll"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BMI Calculator -->
+      <div class="row g-4 mt-1">
+        <div class="col-lg-5" id="tab-bmi">
+          <div class="card hc-card">
+            <div class="card-header hc-card-header">
+              <i class="fas fa-weight me-2 text-success"></i>BMI Calculator
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-6">
+                  <label class="form-label hc-label">Height (cm)</label>
+                  <input type="number" id="bmiHeight" class="form-control hc-input" placeholder="e.g. 170" min="100" max="250"/>
+                </div>
+                <div class="col-6">
+                  <label class="form-label hc-label">Weight (kg)</label>
+                  <input type="number" id="bmiWeight" class="form-control hc-input" placeholder="e.g. 70" min="20" max="300"/>
+                </div>
+              </div>
+              <button class="btn btn-hero-primary w-100 mt-3" onclick="calculateBMI()">
+                <i class="fas fa-calculator me-2"></i>Calculate BMI
+              </button>
+              <div id="bmiResult" class="bmi-result mt-3 d-none"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="card hc-card">
+            <div class="card-header hc-card-header">
+              <i class="fas fa-calendar-check me-2 text-primary"></i>Recent Appointments
+            </div>
+            <div class="card-body p-0">
+              <div id="appointmentsList" class="appointments-mini"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── CHAT TAB ────────── -->
+  <section id="tab-chat" class="tab-section">
+    <div class="container-fluid px-4 h-100">
+      <div class="row g-4 h-100">
+        <!-- Sidebar -->
+        <div class="col-lg-3 d-none d-lg-block">
+          <div class="card hc-card chat-sidebar">
+            <div class="card-header hc-card-header">
+              <i class="fas fa-robot me-2 text-primary"></i>AI Agent
+            </div>
+            <div class="card-body">
+              <div class="agent-status">
+                <div class="status-dot online"></div>
+                <div>
+                  <div class="fw-semibold">HealthConnect AI</div>
+                  <div class="text-muted small">IBM Granite · Online</div>
+                </div>
+              </div>
+              <hr class="hc-divider"/>
+              <p class="small text-muted mb-3">Quick prompts:</p>
+              <div class="d-flex flex-column gap-2" id="quickPrompts">
+                <button class="btn btn-quick-prompt" onclick="sendQuickPrompt('Hello! What can you help me with?')">👋 Say Hello</button>
+                <button class="btn btn-quick-prompt" onclick="sendQuickPrompt('Book an appointment with a cardiologist for next week')">📅 Book Appointment</button>
+                <button class="btn btn-quick-prompt" onclick="sendQuickPrompt('Show available doctors')">👨‍⚕️ Available Doctors</button>
+                <button class="btn btn-quick-prompt" onclick="sendQuickPrompt('Show my appointment history')">📋 My Appointments</button>
+                <button class="btn btn-quick-prompt" onclick="sendQuickPrompt('Give me health tips for today')">💡 Health Tips</button>
+                <button class="btn btn-quick-prompt" onclick="sendQuickPrompt('What is the hospital policy for cancellations?')">🏥 Hospital Info</button>
+                <button class="btn btn-quick-prompt" onclick="sendQuickPrompt('Is telehealth available?')">💻 Telehealth</button>
+              </div>
+              <hr class="hc-divider"/>
+              <button class="btn btn-outline-danger w-100 btn-sm" onclick="clearHistory()">
+                <i class="fas fa-trash me-1"></i>Clear History
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Chat Panel -->
+        <div class="col-lg-9">
+          <div class="card hc-card chat-panel">
+            <div class="card-header hc-card-header chat-header">
+              <div class="d-flex align-items-center gap-2">
+                <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+                <div>
+                  <div class="fw-semibold">HealthConnect AI Agent</div>
+                  <div class="small text-success"><i class="fas fa-circle me-1" style="font-size:0.5rem"></i>Online — IBM Watsonx Granite</div>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('mobileSidebar').classList.toggle('d-none')">
+                  <i class="fas fa-ellipsis-v"></i>
+                </button>
+              </div>
+            </div>
+            <!-- Mobile quick prompts -->
+            <div id="mobileSidebar" class="d-none d-lg-none p-3 border-bottom">
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-quick-prompt btn-sm" onclick="sendQuickPrompt('Book an appointment')">📅 Book</button>
+                <button class="btn btn-quick-prompt btn-sm" onclick="sendQuickPrompt('Show available doctors')">👨‍⚕️ Doctors</button>
+                <button class="btn btn-quick-prompt btn-sm" onclick="sendQuickPrompt('Health tips')">💡 Tips</button>
+                <button class="btn btn-quick-prompt btn-sm" onclick="clearHistory()">🗑️ Clear</button>
+              </div>
+            </div>
+            <!-- Messages -->
+            <div class="card-body chat-messages" id="chatMessages">
+              <!-- Welcome message injected by JS -->
+            </div>
+            <!-- Input -->
+            <div class="card-footer chat-footer">
+              <div class="chat-input-wrapper">
+                <textarea id="chatInput" class="form-control chat-textarea" rows="1"
+                  placeholder="Ask about appointments, doctors, health tips, or any medical query…"
+                  onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+                <button class="btn btn-send" id="sendBtn" onclick="sendMessage()">
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </div>
+              <div class="chat-footer-note">
+                <i class="fas fa-shield-alt me-1 text-success"></i>
+                HIPAA compliant · Not a substitute for professional medical advice
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── APPOINTMENTS TAB ────────── -->
+  <section id="tab-appointments" class="tab-section">
+    <div class="container-fluid px-4">
+      <div class="row g-4">
+        <!-- Book Form -->
+        <div class="col-lg-5">
+          <div class="card hc-card">
+            <div class="card-header hc-card-header">
+              <i class="fas fa-calendar-plus me-2 text-primary"></i>Book New Appointment
+            </div>
+            <div class="card-body">
+              <form id="bookingForm" onsubmit="bookAppointment(event)">
+                <div class="mb-3">
+                  <label class="form-label hc-label">Patient Name *</label>
+                  <input type="text" id="aptPatientName" class="form-control hc-input" placeholder="Your full name" required/>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label hc-label">Patient ID</label>
+                  <input type="text" id="aptPatientId" class="form-control hc-input" placeholder="e.g. P001 (leave blank for new)"/>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label hc-label">Select Doctor *</label>
+                  <select id="aptDoctor" class="form-select hc-input" required>
+                    <option value="">— Select a doctor —</option>
+                    <option>Dr. Sarah Mitchell — Cardiology</option>
+                    <option>Dr. James Lee — General Medicine</option>
+                    <option>Dr. Priya Patel — Pediatrics</option>
+                    <option>Dr. Michael Brown — Orthopedics</option>
+                    <option>Dr. Emily Chen — Dermatology</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label hc-label">Appointment Type *</label>
+                  <select id="aptType" class="form-select hc-input" required>
+                    <option value="">— Select type —</option>
+                    <option>Consultation</option>
+                    <option>Follow-up</option>
+                    <option>Routine Checkup</option>
+                    <option>Telehealth</option>
+                    <option>Emergency</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label hc-label">Preferred Date &amp; Time *</label>
+                  <input type="datetime-local" id="aptDate" class="form-control hc-input" required/>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label hc-label">Notes / Symptoms</label>
+                  <textarea id="aptNotes" class="form-control hc-input" rows="2" placeholder="Briefly describe your symptoms or reason for visit…"></textarea>
+                </div>
+                <button type="submit" class="btn btn-hero-primary w-100">
+                  <i class="fas fa-check me-2"></i>Confirm Appointment
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <!-- Appointments Records -->
+        <div class="col-lg-7">
+          <div class="card hc-card">
+            <div class="card-header hc-card-header d-flex justify-content-between align-items-center">
+              <span><i class="fas fa-list me-2 text-info"></i>Appointment Records</span>
+              <div class="d-flex gap-2 align-items-center">
+                <input type="text" id="aptSearch" class="form-control form-control-sm hc-input" placeholder="Search…" oninput="filterAppointments()" style="width:140px"/>
+                <select id="aptStatusFilter" class="form-select form-select-sm hc-input" onchange="filterAppointments()" style="width:120px">
+                  <option value="">All Status</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-body p-0">
+              <div id="fullAppointmentsList" class="full-appointments"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── PROFILE TAB ────────── -->
+  <section id="tab-profile" class="tab-section">
+    <div class="container-fluid px-4">
+
+      <!-- Sub-nav: Create / View -->
+      <div class="profile-subnav d-flex gap-2 mb-4">
+        <button class="btn btn-subnav active" id="subnav-create" onclick="showProfileSubtab('create')">
+          <i class="fas fa-user-plus me-2"></i>Create New Profile
+        </button>
+        <button class="btn btn-subnav" id="subnav-view" onclick="showProfileSubtab('view')">
+          <i class="fas fa-users me-2"></i>View Profiles
+          <span class="ms-2 badge profile-count-badge" id="profileCountBadge">0</span>
+        </button>
+      </div>
+
+      <!-- CREATE PROFILE PANEL -->
+      <div id="profilePanel-create">
+        <div class="row g-4 justify-content-center">
+          <div class="col-lg-8">
+            <div class="card hc-card">
+              <div class="card-header hc-card-header">
+                <i class="fas fa-user-plus me-2 text-primary"></i>Register New Patient Profile
+              </div>
+              <div class="card-body">
+                <form id="createProfileForm" onsubmit="createProfile(event)">
+                  <div class="create-profile-grid">
+                    <!-- Personal Info -->
+                    <div class="profile-form-section">
+                      <div class="profile-form-section-title"><i class="fas fa-id-card me-2"></i>Personal Information</div>
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <label class="form-label hc-label">Full Name *</label>
+                          <input type="text" id="cpName" class="form-control hc-input" placeholder="e.g. John Smith" required/>
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label hc-label">Age *</label>
+                          <input type="number" id="cpAge" class="form-control hc-input" placeholder="e.g. 35" min="0" max="150" required/>
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label hc-label">Gender *</label>
+                          <select id="cpGender" class="form-select hc-input" required>
+                            <option value="">Select</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Non-binary</option>
+                            <option>Prefer not to say</option>
+                          </select>
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label hc-label">Blood Type</label>
+                          <select id="cpBlood" class="form-select hc-input">
+                            <option value="">Unknown</option>
+                            <option>A+</option><option>A-</option>
+                            <option>B+</option><option>B-</option>
+                            <option>AB+</option><option>AB-</option>
+                            <option>O+</option><option>O-</option>
+                          </select>
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label hc-label">Phone</label>
+                          <input type="tel" id="cpPhone" class="form-control hc-input" placeholder="(555) 000-0000"/>
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label hc-label">Email</label>
+                          <input type="email" id="cpEmail" class="form-control hc-input" placeholder="patient@email.com"/>
+                        </div>
+                        <div class="col-12">
+                          <label class="form-label hc-label">Address</label>
+                          <input type="text" id="cpAddress" class="form-control hc-input" placeholder="Street, City, State, ZIP"/>
+                        </div>
+                        <div class="col-12">
+                          <label class="form-label hc-label">Emergency Contact</label>
+                          <input type="text" id="cpEmergency" class="form-control hc-input" placeholder="Name — Relationship — Phone"/>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Medical Info -->
+                    <div class="profile-form-section mt-4">
+                      <div class="profile-form-section-title"><i class="fas fa-notes-medical me-2"></i>Medical Information</div>
+                      <div class="row g-3">
+                        <div class="col-md-4">
+                          <label class="form-label hc-label">Medical Conditions</label>
+                          <input type="text" id="cpConditions" class="form-control hc-input" placeholder="e.g. Diabetes, Hypertension"/>
+                          <div class="form-text hc-form-text">Separate multiple with commas</div>
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label hc-label">Current Medications</label>
+                          <input type="text" id="cpMedications" class="form-control hc-input" placeholder="e.g. Metformin 500mg"/>
+                          <div class="form-text hc-form-text">Separate multiple with commas</div>
+                        </div>
+                        <div class="col-md-4">
+                          <label class="form-label hc-label">Known Allergies</label>
+                          <input type="text" id="cpAllergies" class="form-control hc-input" placeholder="e.g. Penicillin, NSAIDs"/>
+                          <div class="form-text hc-form-text">Separate multiple with commas</div>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label hc-label">Last Visit Date</label>
+                          <input type="date" id="cpLastVisit" class="form-control hc-input"/>
+                        </div>
+                        <div class="col-md-6">
+                          <label class="form-label hc-label">Next Appointment</label>
+                          <input type="date" id="cpNextAppt" class="form-control hc-input"/>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-hero-primary flex-grow-1" id="createProfileBtn">
+                      <i class="fas fa-user-plus me-2"></i>Create Patient Profile
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary px-4" onclick="document.getElementById('createProfileForm').reset()">
+                      <i class="fas fa-redo me-1"></i>Reset
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW PROFILES PANEL -->
+      <div id="profilePanel-view" class="d-none">
+        <div class="row g-4">
+          <!-- Patient list sidebar -->
+          <div class="col-lg-4">
+            <div class="card hc-card h-100">
+              <div class="card-header hc-card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-users me-2 text-primary"></i>Patient List</span>
+                <button class="btn btn-sm btn-outline-primary" onclick="showProfileSubtab('create')">
+                  <i class="fas fa-plus me-1"></i>New
+                </button>
+              </div>
+              <div class="card-body p-0">
+                <div class="px-3 pt-3 pb-2">
+                  <input type="text" id="patientSearchInput" class="form-control hc-input form-control-sm"
+                    placeholder="Search patients…" oninput="filterPatientList()"/>
+                </div>
+                <div id="patientListEl" class="patient-list-scroll"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Patient detail panel -->
+          <div class="col-lg-8">
+            <div class="card hc-card">
+              <div class="card-header hc-card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-file-medical me-2 text-danger"></i>Patient Medical Record</span>
+                <div id="profileActionBtns" class="d-none d-flex gap-2">
+                  <button class="btn btn-sm btn-outline-danger" id="deleteProfileBtn" onclick="deleteCurrentProfile()">
+                    <i class="fas fa-trash me-1"></i>Delete
+                  </button>
+                </div>
+              </div>
+              <div class="card-body" id="patientDetails">
+                <div class="empty-state text-center py-5">
+                  <i class="fas fa-user-circle empty-icon"></i>
+                  <p class="mt-3 text-muted">Select a patient from the list to view their record.</p>
+                  <button class="btn btn-hero-primary mt-2" onclick="showProfileSubtab('create')">
+                    <i class="fas fa-user-plus me-2"></i>Create First Profile
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ────────── HEALTH TIPS TAB ────────── -->
+  <section id="tab-tips" class="tab-section">
+    <div class="container-fluid px-4">
+      <div class="section-header text-center mb-5">
+        <h2 class="section-title">Daily Health &amp; Wellness Tips</h2>
+        <p class="section-subtitle">Evidence-based advice to help you live healthier every day</p>
+      </div>
+      <div class="row g-4" id="tipsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ────────── FAQs TAB ────────── -->
+  <section id="tab-faqs" class="tab-section">
+    <div class="container-fluid px-4">
+      <div class="section-header text-center mb-5">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <p class="section-subtitle">Quick answers to the most common queries about HealthConnect AI</p>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-lg-9">
+          <div class="input-group mb-4">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" id="faqSearch" class="form-control hc-input" placeholder="Search FAQs…" oninput="filterFAQs()"/>
+          </div>
+          <div id="faqAccordion" class="accordion hc-accordion"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════ BOOKING SUCCESS TOAST ═══════════════════════ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="toastMsg" class="toast align-items-center border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastBody">Operation completed.</div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+<footer class="hc-footer">
+  <div class="container-fluid px-4">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="brand-icon brand-icon-sm"><i class="fas fa-heartbeat"></i></div>
+          <span class="fw-bold">HealthConnect <span style="color:var(--accent)">AI</span></span>
+        </div>
+        <p class="text-muted small">An AI-powered healthcare assistant built on IBM Watsonx Granite. Available 24/7 for appointment scheduling, health queries, and patient support.</p>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="footer-heading">Platform</h6>
+        <ul class="footer-links">
+          <li><a href="#">Patient Portal</a></li>
+          <li><a href="#">Telehealth</a></li>
+          <li><a href="#">Mobile App</a></li>
+          <li><a href="#">API Docs</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="footer-heading">Support</h6>
+        <ul class="footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#" onclick="switchTab('faqs')">FAQs</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">HIPAA Compliance</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h6 class="footer-heading">Emergency Contact</h6>
+        <p class="small text-muted mb-1"><i class="fas fa-phone me-2 text-danger"></i><strong>Emergency:</strong> (555) 911-0000</p>
+        <p class="small text-muted mb-1"><i class="fas fa-phone me-2 text-info"></i><strong>General:</strong> (555) 123-4567</p>
+        <p class="small text-muted"><i class="fas fa-envelope me-2 text-warning"></i>support@healthconnect.ai</p>
+        <div class="mt-3 p-2 rounded" style="background:var(--emergency-bg);border:1px solid #ef444444">
+          <small class="text-danger"><i class="fas fa-exclamation-triangle me-1"></i><strong>For life-threatening emergencies, call 911 immediately.</strong></small>
+        </div>
+      </div>
+    </div>
+    <hr class="hc-divider mt-4"/>
+    <div class="d-flex flex-wrap justify-content-between align-items-center">
+      <p class="small text-muted mb-0">© 2024 HealthConnect AI. All rights reserved. Powered by <strong>IBM Watsonx</strong> &amp; <strong>Granite</strong>.</p>
+      <p class="small text-muted mb-0">⚕️ Not a substitute for professional medical advice.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
